@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đối sánh chương trình đào tạo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#EEF1F6;
+    --surface:#FFFFFF;
+    --surface-alt:#F7F9FC;
+    --ink:#101B2D;
+    --ink-muted:#5B6B82;
+    --navy:#12233F;
+    --navy-light:#1D3A63;
+    --navy-lighter:#2E5286;
+    --gold:#C99A3E;
+    --gold-soft:#E8D3A0;
+    --teal:#1E8A7A;
+    --coral:#C0533B;
+    --line:#DCE2EC;
+    --radius:14px;
+    --shadow: 0 1px 2px rgba(16,27,45,0.04), 0 8px 24px -12px rgba(16,27,45,0.12);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk',system-ui,sans-serif;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+
+  /* ===== Header ===== */
+  header.masthead{
+    background:linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 62%, var(--navy-lighter) 100%);
+    color:#fff;
+    padding:36px 5vw 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.masthead::after{
+    content:"";
+    position:absolute; right:-8%; top:-40%;
+    width:520px; height:520px;
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:50%;
+  }
+  header.masthead::before{
+    content:"";
+    position:absolute; right:2%; top:-10%;
+    width:340px; height:340px;
+    border:1px solid rgba(201,154,62,0.18);
+    border-radius:50%;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    margin:0 0 10px;
+  }
+  header.masthead h1{
+    font-size:clamp(26px,3.4vw,40px);
+    font-weight:600;
+    margin:0 0 8px;
+    max-width:760px;
+    line-height:1.15;
+  }
+  header.masthead p.sub{
+    color:rgba(255,255,255,0.68);
+    font-size:15px;
+    max-width:600px;
+    margin:0 0 26px;
+    line-height:1.55;
+  }
+  .kpi-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:1px;
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:var(--radius);
+    overflow:hidden;
+    max-width:920px;
+    position:relative;
+    z-index:1;
+  }
+  .kpi{
+    background:rgba(255,255,255,0.03);
+    padding:16px 18px;
+  }
+  .kpi .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:26px;
+    font-weight:600;
+    color:#fff;
+    display:flex;
+    align-items:baseline;
+    gap:4px;
+  }
+  .kpi .num small{font-size:13px; color:var(--gold-soft); font-weight:500;}
+  .kpi .lbl{
+    font-size:12px;
+    color:rgba(255,255,255,0.6);
+    margin-top:4px;
+  }
+
+  /* ===== Layout ===== */
+  main{
+    max-width:1240px;
+    margin:0 auto;
+    padding:34px 5vw 80px;
+  }
+  section{margin-bottom:40px;}
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .section-head h2{
+    font-size:19px;
+    font-weight:600;
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .section-head .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-muted);
+    background:var(--surface-alt);
+    border:1px solid var(--line);
+    padding:3px 9px;
+    border-radius:20px;
+  }
+  .section-desc{
+    font-size:13.5px;
+    color:var(--ink-muted);
+    max-width:640px;
+    margin:2px 0 0;
+  }
+
+  /* ===== Program rail ===== */
+  .rail-wrap{position:relative;}
+  .rail{
+    display:flex;
+    gap:10px;
+    overflow-x:auto;
+    padding:4px 2px 14px;
+    scrollbar-width:thin;
+  }
+  .rail::-webkit-scrollbar{height:6px;}
+  .rail::-webkit-scrollbar-thumb{background:#c7cfdd;border-radius:6px;}
+  .prog-tab{
+    flex:0 0 auto;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:11px 16px;
+    cursor:pointer;
+    min-width:150px;
+    transition:border-color .15s, transform .15s, box-shadow .15s;
+    text-align:left;
+  }
+  .prog-tab:hover{border-color:var(--navy-lighter); transform:translateY(-1px);}
+  .prog-tab.active{
+    border-color:var(--navy);
+    background:var(--navy);
+    box-shadow:var(--shadow);
+  }
+  .prog-tab .rank{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--gold);
+    letter-spacing:0.06em;
+  }
+  .prog-tab.active .rank{color:var(--gold-soft);}
+  .prog-tab .code{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    margin:3px 0 2px;
+    color:var(--ink);
+  }
+  .prog-tab.active .code{color:#fff;}
+  .prog-tab .meta{
+    font-size:11px;
+    color:var(--ink-muted);
+  }
+  .prog-tab.active .meta{color:rgba(255,255,255,0.65);}
+  .prog-tab .score{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    font-weight:600;
+    color:var(--teal);
+    margin-top:6px;
+  }
+  .prog-tab.active .score{color:var(--gold-soft);}
+
+  /* ===== Program panel ===== */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:26px;
+  }
+  .panel-top{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--line);
+  }
+  .panel-top h3{
+    font-size:21px;
+    margin:0 0 4px;
+    font-weight:600;
+  }
+  .panel-top .code-badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--navy);
+    background:#EEF2FA;
+    border:1px solid #D7E0F0;
+    padding:2px 8px;
+    border-radius:6px;
+    margin-right:8px;
+    vertical-align:middle;
+  }
+  .panel-top .name{
+    color:var(--ink-muted);
+    font-size:13.5px;
+    max-width:560px;
+    line-height:1.5;
+  }
+  .panel-stats{
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+  }
+  .panel-stats .stat{text-align:right;}
+  .panel-stats .stat .v{font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:600; color:var(--navy);}
+  .panel-stats .stat .l{font-size:11px; color:var(--ink-muted); margin-top:2px;}
+
+  .grid-2{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:28px;
+    margin-bottom:26px;
+  }
+  @media(max-width:880px){ .grid-2{grid-template-columns:1fr;} }
+
+  .chart-box{
+    background:var(--surface-alt);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px;
+  }
+  .chart-box h4{
+    margin:0 0 4px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .chart-box .hint{
+    font-size:11.5px;
+    color:var(--ink-muted);
+    margin:0 0 10px;
+  }
+  .canvas-wrap{position:relative; height:320px;}
+  .canvas-wrap.tall{height:360px;}
+
+  .legend-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:12px;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:12.5px;
+    padding:8px 10px;
+    border-radius:8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+  }
+  .legend-swatch{
+    width:11px; height:11px; border-radius:3px; flex:0 0 auto;
+  }
+  .legend-item .lname{font-weight:600; flex:1;}
+  .legend-item .lbadge{
+    font-size:10px;
+    padding:2px 7px;
+    border-radius:20px;
+    background:#EEF2FA;
+    color:var(--navy);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .legend-item .lscore{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--ink);}
+
+  /* ===== Table ===== */
+  table.detail{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.8px;
+  }
+  table.detail thead th{
+    text-align:left;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-muted);
+    padding:9px 10px;
+    border-bottom:2px solid var(--line);
+    white-space:nowrap;
+  }
+  table.detail tbody td{
+    padding:11px 10px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  table.detail tbody tr:hover{background:var(--surface-alt);}
+  table.detail td.num{font-family:'IBM Plex Mono',monospace; text-align:right;}
+  .pill{
+    font-size:10.5px;
+    padding:2px 8px;
+    border-radius:20px;
+    font-weight:600;
+    display:inline-block;
+  }
+  .pill.tt{background:#E4EEFB; color:#1D5AA8;}
+  .pill.tr{background:#FBEEDC; color:#9A6A1E;}
+  .score-chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    padding:2px 7px;
+    border-radius:6px;
+    font-size:12px;
+  }
+  .gv-toggle{
+    background:none;border:none;cursor:pointer;
+    color:var(--navy-lighter);font-size:11.5px;font-weight:600;
+    font-family:'Inter',sans-serif;
+    padding:0;
+  }
+  .gv-detail{display:none; margin-top:6px;}
+  .gv-detail.open{display:block;}
+  .gv-detail .row{
+    font-size:11.5px; color:var(--ink-muted);
+    padding:4px 0; border-top:1px dashed var(--line);
+  }
+  .gv-detail .row b{color:var(--ink);}
+
+  /* ===== Ranking footer ===== */
+  .ranking-box{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 24px;
+  }
+  .canvas-wrap.ranking{height:440px;}
+
+  footer.note{
+    max-width:1240px;
+    margin:0 auto;
+    padding:0 5vw 50px;
+    font-size:11.5px;
+    color:var(--ink-muted);
+    line-height:1.7;
+  }
+  footer.note b{color:var(--ink);}
+
+  @media (max-width:640px){
+    .panel{padding:18px;}
+    .panel-stats{gap:14px;}
+    .panel-top{flex-direction:column;}
+  }
+
+  :focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <p class="eyebrow">Trung tâm đào tạo · Báo cáo đánh giá chất lượng</p>
+  <h1>Đối sánh các lớp trong cùng chương trình đào tạo</h1>
+  <p class="sub">Tổng hợp từ 5 phiếu khảo sát — Cơ sở vật chất, Nội dung đào tạo, Phương pháp &amp; hình thức, Giảng viên, Đánh giá chung — cho từng lớp học, theo từng chương trình.</p>
+  <div class="kpi-row" id="kpiRow"></div>
+</header>
+
+<main>
+
+  <section id="rail-section">
+    <div class="section-head">
+      <h2>Chọn chương trình đào tạo <span class="tag" id="progCount">15 chương trình</span></h2>
+      <p class="section-desc" style="margin:0;">Xếp hạng theo điểm tổng hợp trung bình các lớp (thang 4.0, đã quy đổi từ thang 5 với tiêu chí Giảng viên &amp; Đánh giá chung)</p>
+    </div>
+    <div class="rail-wrap">
+      <div class="rail" id="progRail"></div>
+    </div>
+  </section>
+
+  <section id="panel-section">
+    <div class="panel" id="programPanel"></div>
+  </section>
+
+  <section id="ranking-section">
+    <div class="section-head">
+      <h2>Xếp hạng toàn bộ chương trình</h2>
+      <span class="tag">Điểm tổng hợp trung bình</span>
+    </div>
+    <p class="section-desc">Bấm vào một cột để xem chi tiết đối sánh các lớp của chương trình đó.</p>
+    <div class="ranking-box">
+      <div class="canvas-wrap ranking"><canvas id="rankingChart"></canvas></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="note">
+  <b>Ghi chú phương pháp:</b> Điểm từng tiêu chí là điểm trung bình có trọng số theo phân bố mức đánh giá của học viên (CSVC/NDĐT/PP&amp;HTĐT theo thang 4 mức, Giảng viên &amp; Đánh giá chung theo thang 5 mức). Điểm tổng hợp quy đổi Giảng viên và Đánh giá chung về thang 4 để so sánh đồng nhất. Dữ liệu tổng hợp từ 5 sheet: CSVC, NDĐT, PP HT ĐT, GV, ĐGC.
+</footer>
+
+<script id="dashboard-data" type="application/json">
+{"classes": [{"chuongTrinh": "AIGS", "tenChuongTrinh": "AIGS", "maLop": "AIGS/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "36 Đại Từ", "ngayBD": "2026-06-08", "ngayKT": "2026-06-10", "cttc": 3.98, "csvc": 3.92, "hc": 4.0, "cbql": "Quỳnh", "soNgayKhaiThac": 3.0, "ndt": {"phuHopViTriCV": 3.96, "thucTien": 3.96, "apDungKienThuc": 3.92, "soHocVien": 50}, "pp": {"hoatDongHocTap": 3.92, "hinhThucDaoTao": 3.92, "thangToChuc": 6.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.83}, "gvList": [{"tenGV": "Nguyễn Lưu Tuyền", "nguon": "Mời ngoài", "donVi": "ĐH Ngân hàng HCM", "hocHam": "TS", "soTiet": 4.0, "ktcm": 4.78}, {"tenGV": "Lê Hoàng Anh", "nguon": "Mời ngoài", "donVi": "ĐH Ngân hàng HCM", "hocHam": "PGS. TS", "soTiet": 16.0, "ktcm": 4.86}, {"tenGV": "Nguyễn Minh Nhật", "nguon": "Mời ngoài", "donVi": "ĐH Ngân hàng HCM", "hocHam": "TS", "soTiet": 12.0, "ktcm": 4.86}], "dgc": {"caiThienKienThuc": 4.52, "caiThienKyNang": 4.44, "soHocVien": 50}, "csvcAvg": 3.97, "ndtAvg": 3.95, "ppAvg": 3.92, "gvAvg": 4.83, "dgcAvg": 4.48, "diemTongHop": 3.86, "soHocVien": 50}, {"chuongTrinh": "ANPT", "tenChuongTrinh": "ANPT", "maLop": "ANPT/26", "hinhThuc": "Trực tiếp", "diaDiem": "18 Trần Hữu Dực", "ngayBD": "2026-06-08", "ngayKT": "2026-06-09", "cttc": 3.9, "csvc": 3.93, "hc": 3.88, "cbql": "Lâm", "soNgayKhaiThac": 2.0, "ndt": {"phuHopViTriCV": 3.58, "thucTien": 3.5, "apDungKienThuc": 3.42, "soHocVien": 60}, "pp": {"hoatDongHocTap": 3.55, "hinhThucDaoTao": 3.67, "thangToChuc": 6.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.44}, "gvList": [{"tenGV": "Bùi Minh Thanh", "nguon": "Mời ngoài", "donVi": "Viện an ninh phi truyền thông", "hocHam": "Đại tá, GS.TS", "soTiet": 8.0, "ktcm": 4.38}, {"tenGV": "Lưu Văn Vinh", "nguon": "Mời ngoài", "donVi": "Viện an ninh phi truyền thông", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.45}, {"tenGV": "Mai Quang Hiện", "nguon": "Mời ngoài", "donVi": "Viện an ninh phi truyền thông", "hocHam": "PGS. TS", "soTiet": 4.0, "ktcm": 4.48}], "dgc": {"caiThienKienThuc": 4.0, "caiThienKyNang": 3.98, "soHocVien": 60}, "csvcAvg": 3.9, "ndtAvg": 3.5, "ppAvg": 3.61, "gvAvg": 4.44, "dgcAvg": 3.99, "diemTongHop": 3.55, "soHocVien": 60}, {"chuongTrinh": "Hội nghị PC", "tenChuongTrinh": "Hội nghị PC", "maLop": "Hội nghị Pháp chế", "hinhThuc": "Trực tiếp", "diaDiem": "18 Trần Hữu Dực", "ngayBD": "2026-06-23", "ngayKT": "2026-06-23", "cttc": 3.87, "csvc": 3.89, "hc": 3.87, "cbql": "Thanh", "soNgayKhaiThac": 1.0, "ndt": {"phuHopViTriCV": 3.65, "thucTien": 3.56, "apDungKienThuc": 3.51, "soHocVien": "2026-07-30"}, "pp": {"hoatDongHocTap": 3.71, "hinhThucDaoTao": 3.74, "thangToChuc": null}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.6}, "gvList": [{"tenGV": "Nguyễn Thu Thuỷ", "nguon": "Mời ngoài", "donVi": "Bộ tài Chính", "hocHam": null, "soTiet": 4.0, "ktcm": 4.6}], "dgc": {"caiThienKienThuc": 4.26, "caiThienKyNang": 4.2, "soHocVien": 130}, "csvcAvg": 3.88, "ndtAvg": 3.57, "ppAvg": 3.73, "gvAvg": 4.6, "dgcAvg": 4.23, "diemTongHop": 3.65, "soHocVien": 0}, {"chuongTrinh": "Hội nghị PC", "tenChuongTrinh": "Hội nghị PC", "maLop": "Hội nghị Pháp chế", "hinhThuc": "Trực tuyến", "diaDiem": "18 Trần Hữu Dực", "ngayBD": "2026-06-23", "ngayKT": "2026-06-23", "cttc": 3.82, "csvc": 3.84, "hc": null, "cbql": null, "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.53, "thucTien": 3.45, "apDungKienThuc": 3.39, "soHocVien": "2026-11-03"}, "pp": {"hoatDongHocTap": 3.81, "hinhThucDaoTao": 3.83, "thangToChuc": null}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.5}, "gvList": [{"tenGV": "Nguyễn Thu Thuỷ", "nguon": "Mời ngoài", "donVi": "Bộ tài Chính", "hocHam": null, "soTiet": 4.0, "ktcm": 4.5}], "dgc": {"caiThienKienThuc": 4.1, "caiThienKyNang": 4.09, "soHocVien": 345}, "csvcAvg": 3.83, "ndtAvg": 3.46, "ppAvg": 3.82, "gvAvg": 4.5, "dgcAvg": 4.09, "diemTongHop": 3.6, "soHocVien": 0}, {"chuongTrinh": "KNGS", "tenChuongTrinh": "KNGS", "maLop": "KNGS/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "36 Đại Từ", "ngayBD": "2026-05-19", "ngayKT": "2026-05-20", "cttc": 3.81, "csvc": 3.81, "hc": 3.85, "cbql": "Dự", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.81, "thucTien": 3.81, "apDungKienThuc": 3.85, "soHocVien": 26}, "pp": {"hoatDongHocTap": 3.96, "hinhThucDaoTao": 3.96, "thangToChuc": 5.0}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.62}, "gvList": [{"tenGV": "Nguyễn Hông Yến", "nguon": "Mời ngoài", "donVi": "HVNH", "hocHam": "PGS. TS", "soTiet": null, "ktcm": 4.62}, {"tenGV": "Trịnh Hồng Hạnh", "nguon": "Mời ngoài", "donVi": "HVNH", "hocHam": "TS", "soTiet": null, "ktcm": 4.62}], "dgc": {"caiThienKienThuc": 4.46, "caiThienKyNang": 4.42, "soHocVien": 26}, "csvcAvg": 3.82, "ndtAvg": 3.82, "ppAvg": 3.96, "gvAvg": 4.62, "dgcAvg": 4.44, "diemTongHop": 3.77, "soHocVien": 26}, {"chuongTrinh": "KNGS", "tenChuongTrinh": "KNGS", "maLop": "KNGS/26-01", "hinhThuc": "Trực tuyến", "diaDiem": "36 Đại Từ", "ngayBD": "2026-05-19", "ngayKT": "2026-05-20", "cttc": 3.69, "csvc": 3.58, "hc": null, "cbql": "Dự", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.72, "thucTien": 3.65, "apDungKienThuc": 3.63, "soHocVien": 89}, "pp": {"hoatDongHocTap": 3.73, "hinhThucDaoTao": 3.67, "thangToChuc": 5.0}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.5}, "gvList": [{"tenGV": "Nguyễn Hông Yến", "nguon": "Mời ngoài", "donVi": "HVNH", "hocHam": "PGS. TS", "soTiet": null, "ktcm": 4.49}, {"tenGV": "Trịnh Hồng Hạnh", "nguon": "Mời ngoài", "donVi": "HVNH", "hocHam": "TS", "soTiet": null, "ktcm": 4.51}], "dgc": {"caiThienKienThuc": 4.2, "caiThienKyNang": 4.17, "soHocVien": 89}, "csvcAvg": 3.63, "ndtAvg": 3.67, "ppAvg": 3.7, "gvAvg": 4.5, "dgcAvg": 4.19, "diemTongHop": 3.59, "soHocVien": 89}, {"chuongTrinh": "KNGS", "tenChuongTrinh": "KNGS", "maLop": "KNGS/26-02", "hinhThuc": "Trực tiếp", "diaDiem": "Ninh Bình", "ngayBD": "2026-05-28", "ngayKT": "2026-05-29", "cttc": 3.79, "csvc": 3.7, "hc": 3.83, "cbql": "Thanh", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.48, "thucTien": 3.43, "apDungKienThuc": 3.37, "soHocVien": 63}, "pp": {"hoatDongHocTap": 3.41, "hinhThucDaoTao": 3.59, "thangToChuc": 5.0}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.37}, "gvList": [{"tenGV": "Nguyễn Hồng Yến", "nguon": "Mời ngoài", "donVi": "Công ty TNHH Học viện Quản trị BSA", "hocHam": "PGS. TS", "soTiet": 16.0, "ktcm": 4.37}], "dgc": {"caiThienKienThuc": 4.0, "caiThienKyNang": 4.03, "soHocVien": 63}, "csvcAvg": 3.77, "ndtAvg": 3.43, "ppAvg": 3.5, "gvAvg": 4.37, "dgcAvg": 4.02, "diemTongHop": 3.48, "soHocVien": 63}, {"chuongTrinh": "PTTCN", "tenChuongTrinh": "PTTCN", "maLop": "PTTCN/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "Nghệ An", "ngayBD": "2026-05-20", "ngayKT": "2026-05-21", "cttc": 3.91, "csvc": 3.77, "hc": 3.86, "cbql": "Thanh", "soNgayKhaiThac": 3.0, "ndt": {"phuHopViTriCV": 3.77, "thucTien": 3.71, "apDungKienThuc": 3.74, "soHocVien": 70}, "pp": {"hoatDongHocTap": 3.84, "hinhThucDaoTao": 3.91, "thangToChuc": 5.0}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.5}, "gvList": [{"tenGV": "Vũ Thị Bích Quỳnh", "nguon": "Mời ngoài", "donVi": "Học viện Quản trị BSA.", "hocHam": "TS", "soTiet": 16.0, "ktcm": 4.5}], "dgc": {"caiThienKienThuc": 4.31, "caiThienKyNang": 4.27, "soHocVien": 70}, "csvcAvg": 3.85, "ndtAvg": 3.74, "ppAvg": 3.88, "gvAvg": 4.5, "dgcAvg": 4.29, "diemTongHop": 3.7, "soHocVien": 70}, {"chuongTrinh": "PTTCN", "tenChuongTrinh": "PTTCN", "maLop": "PTTCN/26-02", "hinhThuc": "Trực tiếp", "diaDiem": "Cần Thơ - VP TNB", "ngayBD": "2026-05-27", "ngayKT": "2026-05-28", "cttc": 3.92, "csvc": 3.89, "hc": 3.9, "cbql": "Vũ", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.94, "thucTien": 3.9, "apDungKienThuc": 3.9, "soHocVien": 71}, "pp": {"hoatDongHocTap": 3.94, "hinhThucDaoTao": 3.96, "thangToChuc": null}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.87}, "gvList": [{"tenGV": "Vũ Thị Bích Quỳnh", "nguon": "Mời ngoài", "donVi": "Học viện Quản trị BSA.", "hocHam": "TS", "soTiet": 16.0, "ktcm": 4.87}], "dgc": {"caiThienKienThuc": 4.59, "caiThienKyNang": 4.56, "soHocVien": 71}, "csvcAvg": 3.9, "ndtAvg": 3.91, "ppAvg": 3.95, "gvAvg": 4.87, "dgcAvg": 4.57, "diemTongHop": 3.86, "soHocVien": 71}, {"chuongTrinh": "PTTCN", "tenChuongTrinh": "PTTCN", "maLop": "PTTCN/26-03", "hinhThuc": "Trực tiếp", "diaDiem": "Hải Phòng", "ngayBD": "2026-06-15", "ngayKT": "2026-06-16", "cttc": 3.94, "csvc": 3.71, "hc": 3.88, "cbql": "Ngọc nữ", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.96, "thucTien": 3.93, "apDungKienThuc": 3.85, "soHocVien": 84}, "pp": {"hoatDongHocTap": 3.9, "hinhThucDaoTao": 3.92, "thangToChuc": null}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.81}, "gvList": [{"tenGV": "Vũ Thị Bích Quỳnh", "nguon": "Mời ngoài", "donVi": "Học viện Quản trị BSA.", "hocHam": "TS", "soTiet": 16.0, "ktcm": 4.81}], "dgc": {"caiThienKienThuc": 4.51, "caiThienKyNang": 4.49, "soHocVien": 84}, "csvcAvg": 3.84, "ndtAvg": 3.91, "ppAvg": 3.91, "gvAvg": 4.81, "dgcAvg": 4.5, "diemTongHop": 3.82, "soHocVien": 84}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-01- HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Hải Phòng", "ngayBD": "2026-05-10", "ngayKT": "2026-05-11", "cttc": 3.9, "csvc": 3.7, "hc": 3.88, "cbql": "Liên", "soNgayKhaiThac": 3.0, "ndt": {}, "pp": {}, "gv": {}, "gvList": [], "dgc": {}, "csvcAvg": 3.83, "ndtAvg": null, "ppAvg": null, "gvAvg": null, "dgcAvg": null, "diemTongHop": 3.83, "soHocVien": 0}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-01-HP1", "hinhThuc": "Trực tiếp", "ndt": {"phuHopViTriCV": 3.88, "thucTien": 3.84, "apDungKienThuc": 3.6, "soHocVien": 50}, "pp": {"hoatDongHocTap": 3.76, "hinhThucDaoTao": 3.78, "thangToChuc": 5.0}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.56}, "gvList": [{"tenGV": "Nguyễn Ngọc Thắng", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "PGS. TS", "soTiet": 8.0, "ktcm": 4.46}, {"tenGV": "Nguyễn Duy Khánh ", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.66}], "dgc": {"caiThienKienThuc": 4.42, "caiThienKyNang": 4.4, "soHocVien": 50}, "csvcAvg": null, "ndtAvg": 3.77, "ppAvg": 3.77, "gvAvg": 4.56, "dgcAvg": 4.41, "diemTongHop": 3.68, "soHocVien": 50}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-02- HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Đà Nẵng - VP MT", "ngayBD": "2026-05-23", "ngayKT": "2026-05-24", "cttc": 4.0, "csvc": 3.95, "hc": 3.98, "cbql": "Dự", "soNgayKhaiThac": null, "ndt": {}, "pp": {}, "gv": {}, "gvList": [], "dgc": {}, "csvcAvg": 3.98, "ndtAvg": null, "ppAvg": null, "gvAvg": null, "dgcAvg": null, "diemTongHop": 3.98, "soHocVien": 0}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-02-HP1", "hinhThuc": "Trực tiếp", "ndt": {"phuHopViTriCV": 3.98, "thucTien": 3.9, "apDungKienThuc": 3.86, "soHocVien": 42}, "pp": {"hoatDongHocTap": 3.93, "hinhThucDaoTao": 3.93, "thangToChuc": 5.0}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.82}, "gvList": [{"tenGV": "Trần Quang Tuấn Huy", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.69}, {"tenGV": "Nguyễn Duy Khánh ", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.95}], "dgc": {"caiThienKienThuc": 4.67, "caiThienKyNang": 4.62, "soHocVien": 42}, "csvcAvg": null, "ndtAvg": 3.91, "ppAvg": 3.93, "gvAvg": 4.82, "dgcAvg": 4.64, "diemTongHop": 3.85, "soHocVien": 42}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-03 –HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Cần Thơ - VP TNB", "ngayBD": "2026-05-31", "ngayKT": "2026-06-01", "cttc": 3.89, "csvc": 3.89, "hc": 3.86, "cbql": "Vũ", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.92, "thucTien": 3.89, "apDungKienThuc": 3.81, "soHocVien": 37}, "pp": {}, "gv": {}, "gvList": [], "dgc": {}, "csvcAvg": 3.88, "ndtAvg": 3.87, "ppAvg": null, "gvAvg": null, "dgcAvg": null, "diemTongHop": 3.88, "soHocVien": 37}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-03-HP1", "hinhThuc": "Trực tiếp", "ndt": {}, "pp": {"hoatDongHocTap": 3.81, "hinhThucDaoTao": 3.92, "thangToChuc": null}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.72}, "gvList": [{"tenGV": "Trần Quang Tuấn Huy", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": null, "soTiet": 8.0, "ktcm": 4.68}, {"tenGV": "Nguyễn Thị Nga ", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.76}], "dgc": {"caiThienKienThuc": 4.51, "caiThienKyNang": 4.54, "soHocVien": 37}, "csvcAvg": null, "ndtAvg": null, "ppAvg": 3.87, "gvAvg": 4.72, "dgcAvg": 4.53, "diemTongHop": 3.76, "soHocVien": 37}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-04-HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Hải Phòng", "ngayBD": "2026-06-07", "ngayKT": "2026-06-08", "cttc": 3.96, "csvc": 3.72, "hc": 3.98, "cbql": "Thanh", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.98, "thucTien": 3.94, "apDungKienThuc": 3.94, "soHocVien": 54}, "pp": {"hoatDongHocTap": 3.94, "hinhThucDaoTao": 3.94, "thangToChuc": 6.0}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.89}, "gvList": [{"tenGV": "Nguyễn Ngọc Thắng", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "PGS. TS", "soTiet": 8.0, "ktcm": 4.87}, {"tenGV": "Nguyễn Thị Nga ", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.91}], "dgc": {"caiThienKienThuc": 4.5, "caiThienKyNang": 4.5, "soHocVien": 54}, "csvcAvg": 3.89, "ndtAvg": 3.95, "ppAvg": 3.94, "gvAvg": 4.89, "dgcAvg": 4.5, "diemTongHop": 3.86, "soHocVien": 54}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-05- HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Long Hải", "ngayBD": "2026-06-14", "ngayKT": "2026-06-15", "cttc": 3.94, "csvc": 3.85, "hc": 3.94, "cbql": "Trung", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.9, "thucTien": 3.88, "apDungKienThuc": 3.88, "soHocVien": 48}, "pp": {"hoatDongHocTap": 3.81, "hinhThucDaoTao": 3.85, "thangToChuc": null}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.64}, "gvList": [{"tenGV": "Trần Hoàng Hiệp", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "TS", "soTiet": 8.0, "ktcm": 4.69}, {"tenGV": "Trần Quang Tuấn Huy", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": null, "soTiet": 8.0, "ktcm": 4.6}], "dgc": {"caiThienKienThuc": 4.46, "caiThienKyNang": 4.4, "soHocVien": 48}, "csvcAvg": 3.91, "ndtAvg": 3.89, "ppAvg": 3.83, "gvAvg": 4.64, "dgcAvg": 4.43, "diemTongHop": 3.78, "soHocVien": 48}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "maLop": "QHPĐV/26-06-HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Đà Nẵng", "ngayBD": "2026-06-21", "ngayKT": "2026-06-22", "cttc": 3.94, "csvc": 3.98, "hc": 3.93, "cbql": "Quỳnh", "soNgayKhaiThac": 2.0, "ndt": {"phuHopViTriCV": 3.93, "thucTien": 3.85, "apDungKienThuc": 3.78, "soHocVien": 54}, "pp": {"hoatDongHocTap": 3.83, "hinhThucDaoTao": 3.89, "thangToChuc": 6.0}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.61}, "gvList": [{"tenGV": "Trần Hoàng Hiệp", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "TS", "soTiet": 8.0, "ktcm": 4.59}, {"tenGV": "Nguyễn Thị Nga ", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.63}], "dgc": {"caiThienKienThuc": 4.43, "caiThienKyNang": 4.43, "soHocVien": 54}, "csvcAvg": 3.95, "ndtAvg": 3.85, "ppAvg": 3.86, "gvAvg": 4.61, "dgcAvg": 4.43, "diemTongHop": 3.78, "soHocVien": 54}, {"chuongTrinh": "QHTĐV", "tenChuongTrinh": "QHTĐV", "maLop": "QHTĐV/26-01-HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Đà Nẵng - VP MT", "ngayBD": "2026-05-10", "ngayKT": "2026-05-11", "cttc": 3.96, "csvc": 3.93, "hc": 3.89, "cbql": "Lâm", "soNgayKhaiThac": 3.0, "ndt": {"phuHopViTriCV": 3.89, "thucTien": 3.82, "apDungKienThuc": 3.76, "soHocVien": 45}, "pp": {"hoatDongHocTap": 3.76, "hinhThucDaoTao": 3.87, "thangToChuc": 5.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.73}, "gvList": [{"tenGV": "Hà Minh Châu", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": null, "soTiet": 8.0, "ktcm": 4.56}, {"tenGV": "Trần Hoàng Hiệp", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "TS", "soTiet": 8.0, "ktcm": 4.64}, {"tenGV": "Đoàn Ngọc Lưu", "nguon": "Agribank", "donVi": "Ban Lãnh đạo Agribank", "hocHam": "Ths", "soTiet": 2.0, "ktcm": 5.0}], "dgc": {"caiThienKienThuc": 4.33, "caiThienKyNang": 4.22, "soHocVien": 45}, "csvcAvg": 3.93, "ndtAvg": 3.82, "ppAvg": 3.81, "gvAvg": 4.73, "dgcAvg": 4.28, "diemTongHop": 3.75, "soHocVien": 45}, {"chuongTrinh": "QHTĐV", "tenChuongTrinh": "QHTĐV", "maLop": "QHTĐV/26-01-HP2", "hinhThuc": "Trực tiếp", "diaDiem": "Hải Phòng", "ngayBD": "2026-05-31", "ngayKT": "2026-06-02", "cttc": 3.93, "csvc": 3.7, "hc": 3.82, "cbql": "Lâm", "soNgayKhaiThac": 5.0, "ndt": {"phuHopViTriCV": 4.0, "thucTien": 3.91, "apDungKienThuc": 3.84, "soHocVien": 44}, "pp": {"hoatDongHocTap": 3.89, "hinhThucDaoTao": 3.95, "thangToChuc": 6.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.81}, "gvList": [{"tenGV": "Lê Đức Anh", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "TS", "soTiet": 8.0, "ktcm": 4.66}, {"tenGV": "Nguyễn Thị Thu Hà", "nguon": "Agribank", "donVi": "Trường ĐTCB", "hocHam": "TS", "soTiet": 4.0, "ktcm": 4.89}, {"tenGV": "Nguyễn Thị Phượng", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": null, "soTiet": 4.0, "ktcm": 4.89}], "dgc": {"caiThienKienThuc": 4.57, "caiThienKyNang": 4.52, "soHocVien": 44}, "csvcAvg": 3.82, "ndtAvg": 3.92, "ppAvg": 3.92, "gvAvg": 4.81, "dgcAvg": 4.54, "diemTongHop": 3.83, "soHocVien": 44}, {"chuongTrinh": "QHTĐV", "tenChuongTrinh": "QHTĐV", "maLop": "QHTĐV/26-02-HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Cần Thơ - VP TNB", "ngayBD": "2026-05-17", "ngayKT": "2026-05-18", "cttc": 3.98, "csvc": 3.88, "hc": 3.96, "cbql": "Dung", "soNgayKhaiThac": 3.0, "ndt": {"phuHopViTriCV": 3.9, "thucTien": 3.88, "apDungKienThuc": 3.8, "soHocVien": 51}, "pp": {"hoatDongHocTap": 3.9, "hinhThucDaoTao": 3.94, "thangToChuc": 6.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.78}, "gvList": [{"tenGV": "Hà Minh Châu", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "CG", "soTiet": 8.0, "ktcm": 4.69}, {"tenGV": "Trần Hoàng Hiệp", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "TS", "soTiet": 8.0, "ktcm": 4.72}, {"tenGV": "Đoàn Ngọc Lưu", "nguon": "Agribank", "donVi": "Ban Lãnh đạo Agribank", "hocHam": "Ths", "soTiet": 2.0, "ktcm": 4.94}], "dgc": {"caiThienKienThuc": 4.45, "caiThienKyNang": 4.43, "soHocVien": 51}, "csvcAvg": 3.94, "ndtAvg": 3.86, "ppAvg": 3.92, "gvAvg": 4.78, "dgcAvg": 4.44, "diemTongHop": 3.82, "soHocVien": 51}, {"chuongTrinh": "QHTĐV", "tenChuongTrinh": "QHTĐV", "maLop": "QHTĐV/26-02-HP2", "hinhThuc": "Trực tiếp", "diaDiem": "Đà Nẵng - VP MT", "ngayBD": "2026-06-14", "ngayKT": "2026-06-16", "cttc": 3.98, "csvc": 3.91, "hc": 3.92, "cbql": "Dung", "soNgayKhaiThac": 3.0, "ndt": {"phuHopViTriCV": 3.96, "thucTien": 3.91, "apDungKienThuc": 3.83, "soHocVien": 53}, "pp": {"hoatDongHocTap": 3.92, "hinhThucDaoTao": 3.98, "thangToChuc": 6.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.7}, "gvList": [{"tenGV": "Nguyễn Thị Thu Hà", "nguon": "Agribank", "donVi": "Trường ĐTCB", "hocHam": "TS", "soTiet": 4.0, "ktcm": 4.87}, {"tenGV": "Nguyễn Thị Phượng", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": null, "soTiet": 4.0, "ktcm": 4.92}, {"tenGV": "Lê Đức Anh", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "TS", "soTiet": 8.0, "ktcm": 4.32}], "dgc": {"caiThienKienThuc": 4.47, "caiThienKyNang": 4.38, "soHocVien": 53}, "csvcAvg": 3.94, "ndtAvg": 3.9, "ppAvg": 3.95, "gvAvg": 4.7, "dgcAvg": 4.42, "diemTongHop": 3.82, "soHocVien": 53}, {"chuongTrinh": "QHTĐV", "tenChuongTrinh": "QHTĐV", "maLop": "QHTĐV/26-03-HP1", "hinhThuc": "Trực tiếp", "diaDiem": "Hải Phòng", "ngayBD": "2026-05-24", "ngayKT": "2026-05-25", "cttc": 3.88, "csvc": 3.38, "hc": 3.85, "cbql": "TANH", "soNgayKhaiThac": 2.0, "ndt": {"phuHopViTriCV": 3.92, "thucTien": 3.87, "apDungKienThuc": 3.85, "soHocVien": "2026-05-29"}, "pp": {"hoatDongHocTap": 3.88, "hinhThucDaoTao": 3.96, "thangToChuc": 5.0}, "gv": {"soGiangVien": 4, "ktcmTrungBinh": 4.81}, "gvList": [{"tenGV": "Đoàn Ngọc Lưu", "nguon": "Agribank", "donVi": "Ban Lãnh đạo Agribank", "hocHam": "Ths", "soTiet": 2.0, "ktcm": 4.92}, {"tenGV": "Nguyễn Ngọc Thắng", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "PGS. TS", "soTiet": 4.0, "ktcm": 4.62}, {"tenGV": "Nguyễn Văn Nhã", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "PGS. TS", "soTiet": 4.0, "ktcm": 4.87}, {"tenGV": "Hoàng Trung Dũng", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "TS", "soTiet": 8.0, "ktcm": 4.83}], "dgc": {"caiThienKienThuc": 4.38, "caiThienKyNang": 4.25, "soHocVien": 52}, "csvcAvg": 3.7, "ndtAvg": 3.88, "ppAvg": 3.92, "gvAvg": 4.81, "dgcAvg": 4.31, "diemTongHop": 3.76, "soHocVien": 0}, {"chuongTrinh": "QHTĐV", "tenChuongTrinh": "QHTĐV", "maLop": "QHTĐV/26-03-HP2", "hinhThuc": "Trực tiếp", "diaDiem": "Đà Nẵng - VP MT", "ngayBD": "2026-06-07", "ngayKT": "2026-06-09", "cttc": 3.98, "csvc": 3.89, "hc": 3.97, "cbql": "TANH", "soNgayKhaiThac": 3.0, "ndt": {"phuHopViTriCV": 3.95, "thucTien": 3.89, "apDungKienThuc": 3.89, "soHocVien": 61}, "pp": {"hoatDongHocTap": 3.9, "hinhThucDaoTao": 3.93, "thangToChuc": 6.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.68}, "gvList": [{"tenGV": "Trần Bằng Việt", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.28}, {"tenGV": "Nguyễn Thị Thu Hà", "nguon": "Agribank", "donVi": "Trường ĐTCB", "hocHam": "TS", "soTiet": 4.0, "ktcm": 4.87}, {"tenGV": "Nguyễn Thị Phượng", "nguon": "Mời ngoài", "donVi": "HSB", "hocHam": null, "soTiet": 4.0, "ktcm": 4.89}], "dgc": {"caiThienKienThuc": 4.49, "caiThienKyNang": 4.39, "soHocVien": 61}, "csvcAvg": 3.95, "ndtAvg": 3.91, "ppAvg": 3.92, "gvAvg": 4.68, "dgcAvg": 4.44, "diemTongHop": 3.82, "soHocVien": 61}, {"chuongTrinh": "QLDA", "tenChuongTrinh": "Quản lý dự án đầu tư xây dựng công trình", "maLop": "QLDA/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "36 Đại Từ", "ngayBD": "2026-06-15", "ngayKT": "2026-06-16", "cttc": 3.95, "csvc": 3.9, "hc": 3.93, "cbql": "Dương", "soNgayKhaiThac": 2.0, "ndt": {"phuHopViTriCV": 3.76, "thucTien": 3.76, "apDungKienThuc": 3.76, "soHocVien": 41}, "pp": {"hoatDongHocTap": 3.76, "hinhThucDaoTao": 3.76, "thangToChuc": 6.0}, "gv": {"soGiangVien": 2, "ktcmTrungBinh": 4.71}, "gvList": [{"tenGV": "Nguyễn Thế Anh", "nguon": "Mời ngoài", "donVi": "Công ty CP Giá XD", "hocHam": "TS", "soTiet": 4.0, "ktcm": 4.8}, {"tenGV": "Kiều Mạnh Tú", "nguon": "Mời ngoài", "donVi": "Công ty CP Giá XD", "hocHam": null, "soTiet": 12.0, "ktcm": 4.61}], "dgc": {"caiThienKienThuc": 4.22, "caiThienKyNang": 4.24, "soHocVien": 41}, "csvcAvg": 3.93, "ndtAvg": 3.76, "ppAvg": 3.76, "gvAvg": 4.71, "dgcAvg": 4.23, "diemTongHop": 3.72, "soHocVien": 41}, {"chuongTrinh": "RRCV", "tenChuongTrinh": "RRCV", "maLop": "RRCV/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "Trường Kiểm toán", "ngayBD": "2026-05-29", "ngayKT": "2026-05-29", "cttc": 3.84, "csvc": 3.58, "hc": 3.75, "cbql": "Dung", "soNgayKhaiThac": 1.0, "ndt": {"phuHopViTriCV": 3.78, "thucTien": 3.72, "apDungKienThuc": 3.67, "soHocVien": 88}, "pp": {"hoatDongHocTap": 3.7, "hinhThucDaoTao": 3.78, "thangToChuc": 5.0}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.5}, "gvList": [{"tenGV": "Hoàng Thế Linh", "nguon": "Mời ngoài", "donVi": "Trường Kiểm toán ", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.5}], "dgc": {"caiThienKienThuc": 4.09, "caiThienKyNang": 4.09, "soHocVien": 88}, "csvcAvg": 3.72, "ndtAvg": 3.72, "ppAvg": 3.74, "gvAvg": 4.5, "dgcAvg": 4.09, "diemTongHop": 3.61, "soHocVien": 88}, {"chuongTrinh": "RRKT", "tenChuongTrinh": "RRKT", "maLop": "RRKT/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "C3 Phương Liệt", "ngayBD": "2026-05-18", "ngayKT": "2026-05-19", "cttc": 3.94, "csvc": 3.94, "hc": 3.93, "cbql": "Trung", "soNgayKhaiThac": 2.0, "ndt": {"phuHopViTriCV": 3.56, "thucTien": 3.5, "apDungKienThuc": 3.46, "soHocVien": 54}, "pp": {"hoatDongHocTap": 3.63, "hinhThucDaoTao": 3.72, "thangToChuc": 5.0}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.19}, "gvList": [{"tenGV": "Trần Trọng Hào", "nguon": "Mời ngoài", "donVi": "Pacific", "hocHam": "Ths", "soTiet": 16.0, "ktcm": 4.19}], "dgc": {"caiThienKienThuc": 4.04, "caiThienKyNang": 4.02, "soHocVien": 54}, "csvcAvg": 3.94, "ndtAvg": 3.51, "ppAvg": 3.67, "gvAvg": 4.19, "dgcAvg": 4.03, "diemTongHop": 3.54, "soHocVien": 54}, {"chuongTrinh": "RRKT", "tenChuongTrinh": "RRKT", "maLop": "RRKT/26-02", "hinhThuc": "Trực tiếp", "diaDiem": "Nghệ An", "ngayBD": "2026-05-25", "ngayKT": "2026-05-26", "cttc": 3.4, "csvc": 3.04, "hc": 3.35, "cbql": "Hưng", "soNgayKhaiThac": 2.0, "ndt": {"phuHopViTriCV": 3.5, "thucTien": 3.4, "apDungKienThuc": 3.46, "soHocVien": 100}, "pp": {"hoatDongHocTap": 3.48, "hinhThucDaoTao": 3.48, "thangToChuc": null}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.21}, "gvList": [{"tenGV": "Trần Trọng Hào", "nguon": "Mời ngoài", "donVi": "Pacific", "hocHam": "Ths", "soTiet": 8.0, "ktcm": 4.21}], "dgc": {"caiThienKienThuc": 4.13, "caiThienKyNang": 4.13, "soHocVien": 100}, "csvcAvg": 3.26, "ndtAvg": 3.45, "ppAvg": 3.48, "gvAvg": 4.21, "dgcAvg": 4.13, "diemTongHop": 3.37, "soHocVien": 100}, {"chuongTrinh": "RRKT", "tenChuongTrinh": "RRKT", "maLop": "RRKT/26-03", "hinhThuc": "Trực tiếp", "diaDiem": "Hải Phòng", "ngayBD": "2026-06-03", "ngayKT": "2026-06-04", "cttc": 3.89, "csvc": 3.74, "hc": 3.9, "cbql": "Ngọc nữ", "soNgayKhaiThac": 2.0, "ndt": {"phuHopViTriCV": 3.62, "thucTien": 3.55, "apDungKienThuc": 3.52, "soHocVien": 97}, "pp": {"hoatDongHocTap": 3.72, "hinhThucDaoTao": 3.75, "thangToChuc": 6.0}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.04}, "gvList": [{"tenGV": "Trần Trọng Hào", "nguon": "Mời ngoài", "donVi": "Pacific", "hocHam": "Ths", "soTiet": 16.0, "ktcm": 4.04}], "dgc": {"caiThienKienThuc": 3.97, "caiThienKyNang": 3.98, "soHocVien": 97}, "csvcAvg": 3.84, "ndtAvg": 3.56, "ppAvg": 3.74, "gvAvg": 4.04, "dgcAvg": 3.98, "diemTongHop": 3.51, "soHocVien": 97}, {"chuongTrinh": "RRPTD", "tenChuongTrinh": "RRPTD", "maLop": "RRPTD/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "Thanh Hóa", "ngayBD": "2026-06-16", "ngayKT": "2026-06-17", "cttc": 3.86, "csvc": 3.65, "hc": 3.65, "cbql": "Dự", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.88, "thucTien": 3.88, "apDungKienThuc": 3.79, "soHocVien": 43}, "pp": {"hoatDongHocTap": 3.88, "hinhThucDaoTao": 3.84, "thangToChuc": null}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.91}, "gvList": [{"tenGV": "Đặng Ngọc Đức", "nguon": "Mời ngoài", "donVi": "ĐH Đại Nam", "hocHam": "PGS. TS", "soTiet": 16.0, "ktcm": 4.91}], "dgc": {"caiThienKienThuc": 4.56, "caiThienKyNang": 4.51, "soHocVien": 43}, "csvcAvg": 3.72, "ndtAvg": 3.85, "ppAvg": 3.86, "gvAvg": 4.91, "dgcAvg": 4.54, "diemTongHop": 3.8, "soHocVien": 43}, {"chuongTrinh": "RRQL", "tenChuongTrinh": "RRQL", "maLop": "RRQL/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "Trường Kiểm toán", "ngayBD": "2026-05-30", "ngayKT": "2026-05-30", "cttc": 3.88, "csvc": 3.68, "hc": 3.93, "cbql": "Ngọc nữ", "soNgayKhaiThac": 1.0, "ndt": {"phuHopViTriCV": 3.64, "thucTien": 3.62, "apDungKienThuc": 3.57, "soHocVien": 74}, "pp": {"hoatDongHocTap": 3.62, "hinhThucDaoTao": 3.64, "thangToChuc": 5.0}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.43}, "gvList": [{"tenGV": "Lê Anh Vũ", "nguon": "Mời ngoài", "donVi": "Trường Kiểm toán ", "hocHam": "TS", "soTiet": 8.0, "ktcm": 4.43}], "dgc": {"caiThienKienThuc": 3.97, "caiThienKyNang": 3.97, "soHocVien": 74}, "csvcAvg": 3.83, "ndtAvg": 3.61, "ppAvg": 3.63, "gvAvg": 4.43, "dgcAvg": 3.97, "diemTongHop": 3.56, "soHocVien": 74}, {"chuongTrinh": "TTQT/26", "tenChuongTrinh": "TTQT/26", "maLop": "TTQT/26", "hinhThuc": "Trực tiếp", "diaDiem": "Cần Thơ - VP TNB", "ngayBD": "2026-06-18", "ngayKT": "2026-06-19", "cttc": 3.91, "csvc": 3.83, "hc": 3.71, "cbql": "Trung", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.85, "thucTien": 3.75, "apDungKienThuc": 3.72, "soHocVien": 65}, "pp": {"hoatDongHocTap": 3.92, "hinhThucDaoTao": 3.97, "thangToChuc": null}, "gv": {"soGiangVien": 4, "ktcmTrungBinh": 4.83}, "gvList": [{"tenGV": "Nguyễn Thị Ngọc Thủy", "nguon": "Agribank", "donVi": "TT QLRRPTD", "hocHam": null, "soTiet": 4.0, "ktcm": 4.83}, {"tenGV": "Trần Thị Thúy Quỳnh", "nguon": "Agribank", "donVi": "TT TTTM", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.85}, {"tenGV": "Trần Thị Thùy Linh", "nguon": "Agribank", "donVi": "TT TTTM", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.82}, {"tenGV": "Cao Thị Thanh Thủy", "nguon": "Agribank", "donVi": "TTTT", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.83}], "dgc": {"caiThienKienThuc": 4.34, "caiThienKyNang": 4.35, "soHocVien": 65}, "csvcAvg": 3.82, "ndtAvg": 3.77, "ppAvg": 3.95, "gvAvg": 4.83, "dgcAvg": 4.34, "diemTongHop": 3.78, "soHocVien": 65}, {"chuongTrinh": "TTQT/26", "tenChuongTrinh": "TTQT/26", "maLop": "TTQT/26", "hinhThuc": "Trực tuyến", "diaDiem": "Cần Thơ - VP TNB", "ngayBD": "2026-06-18", "ngayKT": "2026-06-19", "cttc": 2.67, "csvc": 2.67, "hc": null, "cbql": "Trung", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.0, "thucTien": 3.0, "apDungKienThuc": 2.33, "soHocVien": 3}, "pp": {"hoatDongHocTap": 3.0, "hinhThucDaoTao": 2.0, "thangToChuc": null}, "gv": {"soGiangVien": 4, "ktcmTrungBinh": 3.92}, "gvList": [{"tenGV": "Nguyễn Thị Ngọc Thủy", "nguon": "Agribank", "donVi": "TT QLRRPTD", "hocHam": null, "soTiet": 4.0, "ktcm": 3.67}, {"tenGV": "Trần Thị Thúy Quỳnh", "nguon": "Agribank", "donVi": "TT TTTM", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.0}, {"tenGV": "Trần Thị Thùy Linh", "nguon": "Agribank", "donVi": "TT TTTM", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.0}, {"tenGV": "Cao Thị Thanh Thủy", "nguon": "Agribank", "donVi": "TTTT", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.0}], "dgc": {"caiThienKienThuc": 3.67, "caiThienKyNang": 3.67, "soHocVien": 3}, "csvcAvg": 2.67, "ndtAvg": 2.78, "ppAvg": 2.5, "gvAvg": 3.92, "dgcAvg": 3.67, "diemTongHop": 2.8, "soHocVien": 3}, {"chuongTrinh": "TTTM", "tenChuongTrinh": "NGHIỆP VỤ THANH TOÁN QUÓC TÉ VÀ TÀI TRỢ THƯƠNG MẠI CHUYÊN SÂU; CƠ CHÉ CÁP VÀ THẢM ĐỊNH KHOẢN CÁP TÍN DỤNG TÀI TRỢ THƯƠNG MẠI", "maLop": "TTTM/26-01", "hinhThuc": "Trực tiếp", "diaDiem": "Thanh Hóa", "ngayBD": "2026-05-26", "ngayKT": "2026-05-28", "cttc": 3.68, "csvc": 3.51, "hc": 3.48, "cbql": "Quỳnh", "soNgayKhaiThac": 3.0, "ndt": {"phuHopViTriCV": 3.51, "thucTien": 3.41, "apDungKienThuc": 3.48, "soHocVien": 73}, "pp": {"hoatDongHocTap": 3.67, "hinhThucDaoTao": 3.71, "thangToChuc": 5.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.59}, "gvList": [{"tenGV": "Nguyễn Thu Hương", "nguon": "Mời ngoài", "donVi": "Trường ĐT bồi dưỡng CB", "hocHam": "TS", "soTiet": 16.0, "ktcm": 4.52}, {"tenGV": "Đỗ Trọng Nghĩa", "nguon": "Agribank", "donVi": "Ban CSTD", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.51}, {"tenGV": "Trần Thị Thùy Linh", "nguon": "Agribank", "donVi": "TT Tài trợ TM", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.74}], "dgc": {"caiThienKienThuc": 3.99, "caiThienKyNang": 4.07, "soHocVien": 73}, "csvcAvg": 3.56, "ndtAvg": 3.47, "ppAvg": 3.69, "gvAvg": 4.59, "dgcAvg": 4.03, "diemTongHop": 3.52, "soHocVien": 73}, {"chuongTrinh": "TTTM", "tenChuongTrinh": "NGHIỆP VỤ THANH TOÁN QUÓC TÉ VÀ TÀI TRỢ THƯƠNG MẠI CHUYÊN SÂU; CƠ CHÉ CÁP VÀ THẢM ĐỊNH KHOẢN CÁP TÍN DỤNG TÀI TRỢ THƯƠNG MẠI", "maLop": "TTTM/26-02", "hinhThuc": "Trực tiếp", "diaDiem": "Long Hải", "ngayBD": "2026-06-10", "ngayKT": "2026-06-12", "cttc": 3.98, "csvc": 3.97, "hc": 3.98, "cbql": "Trung", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.52, "thucTien": 3.47, "apDungKienThuc": 3.52, "soHocVien": 64}, "pp": {"hoatDongHocTap": 3.77, "hinhThucDaoTao": 3.81, "thangToChuc": 6.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.61}, "gvList": [{"tenGV": "Nguyễn Thu Hương", "nguon": "Mời ngoài", "donVi": "HVNH", "hocHam": "TS", "soTiet": 16.0, "ktcm": 4.61}, {"tenGV": "Đỗ Trọng Nghĩa", "nguon": "Agribank", "donVi": "Ban CSTD", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.56}, {"tenGV": "Nguyễn Thị Thu Vân", "nguon": "Agribank", "donVi": "TT TTTM", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.67}], "dgc": {"caiThienKienThuc": 4.12, "caiThienKyNang": 4.14, "soHocVien": 64}, "csvcAvg": 3.98, "ndtAvg": 3.5, "ppAvg": 3.79, "gvAvg": 4.61, "dgcAvg": 4.13, "diemTongHop": 3.65, "soHocVien": 64}, {"chuongTrinh": "TTTM", "tenChuongTrinh": "NGHIỆP VỤ THANH TOÁN QUÓC TÉ VÀ TÀI TRỢ THƯƠNG MẠI CHUYÊN SÂU; CƠ CHÉ CÁP VÀ THẢM ĐỊNH KHOẢN CÁP TÍN DỤNG TÀI TRỢ THƯƠNG MẠI", "maLop": "TTTM/26-02", "hinhThuc": "Trực tuyến", "diaDiem": "Long Hải", "ngayBD": "2026-06-10", "ngayKT": "2026-06-12", "cttc": 3.67, "csvc": 3.67, "hc": null, "cbql": "Trung", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.33, "thucTien": 3.0, "apDungKienThuc": 3.0, "soHocVien": 3}, "pp": {"hoatDongHocTap": 3.67, "hinhThucDaoTao": 3.33, "thangToChuc": 6.0}, "gv": {"soGiangVien": 3, "ktcmTrungBinh": 4.33}, "gvList": [{"tenGV": "Nguyễn Thu Hương", "nguon": "Mời ngoài", "donVi": "HVNH", "hocHam": "TS", "soTiet": 16.0, "ktcm": 4.33}, {"tenGV": "Đỗ Trọng Nghĩa", "nguon": "Agribank", "donVi": "Ban CSTD", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.33}, {"tenGV": "Nguyễn Thị Thu Vân", "nguon": "Agribank", "donVi": "TT TTTM", "hocHam": "Ths", "soTiet": 4.0, "ktcm": 4.33}], "dgc": {"caiThienKienThuc": 3.67, "caiThienKyNang": 3.67, "soHocVien": 3}, "csvcAvg": 3.67, "ndtAvg": 3.11, "ppAvg": 3.5, "gvAvg": 4.33, "dgcAvg": 3.67, "diemTongHop": 3.34, "soHocVien": 3}, {"chuongTrinh": "TĐTD", "tenChuongTrinh": "TĐTD", "maLop": "TĐTD/26-03", "hinhThuc": "Trực tiếp", "diaDiem": "Nam Định, Ninh Bình", "ngayBD": "2026-07-06", "ngayKT": "2026-07-07", "cttc": 3.95, "csvc": 3.77, "hc": 3.92, "cbql": "Thanh", "soNgayKhaiThac": null, "ndt": {"phuHopViTriCV": 3.89, "thucTien": 3.89, "apDungKienThuc": 3.88, "soHocVien": 91}, "pp": {"hoatDongHocTap": 3.87, "hinhThucDaoTao": 3.9, "thangToChuc": 7.0}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.76}, "gvList": [{"tenGV": "Lê Tường Thúy", "nguon": "Mời ngoài", "donVi": null, "hocHam": null, "soTiet": 14.0, "ktcm": 4.76}], "dgc": {}, "csvcAvg": 3.88, "ndtAvg": 3.89, "ppAvg": 3.88, "gvAvg": 4.76, "dgcAvg": null, "diemTongHop": 3.86, "soHocVien": 91}, {"chuongTrinh": "TĐTD", "tenChuongTrinh": "TĐTD", "maLop": "TĐTD/26-04", "hinhThuc": "Trực tiếp", "ndt": {}, "pp": {}, "gv": {"soGiangVien": 1, "ktcmTrungBinh": 4.73}, "gvList": [{"tenGV": "Nguyễn Thị Ngọc Lan ", "nguon": "Mời ngoài", "donVi": null, "hocHam": null, "soTiet": 4.0, "ktcm": 4.73}], "dgc": {}, "csvcAvg": null, "ndtAvg": null, "ppAvg": null, "gvAvg": 4.73, "dgcAvg": null, "diemTongHop": 3.78, "soHocVien": 0}], "programNames": {"AICNII": "AI nâng cao hiệu suất công việc và Tư duy linh hoạt (Agile) dành cho Lãnh đạo chi nhánh loại II", "KNBH": "Kỹ năng bán hàng và chăm sóc khách hàng chuyên nghiệp thời kỳ chuyển đổi số", "AILĐ": "AI nâng cao hiệu suất công việc, tư duy Agile dành cho lãnh đạo đơn vị", "LĐ3C": "Kỹ năng lãnh đạo hiện đại 3C", "KHTC": "Xây dựng, quản lý kế hoạch tài chính; kỹ năng giám sát cân đối và hạch toán kế toán; pháp luật về kế toán, xử lý vi phạm trong lĩnh vực kế toán nâng cao", "DBKT": "Phân tích, dự báo kinh tế, thị trường, xu hướng phát triển SPDV ngành ngân hàng trong và ngoài nước", "PTDL": "Phân tích dữ liệu và lập báo cáo", "PCRT": "Phòng chống rửa tiền và tài trợ khủng bố", "CST": "Tọa đàm về chính sách thuế và báo cáo tài chính theo chuẩn quốc tế đối với NHTM tại Việt Nam", "KHCN": "Nghiệp vụ cấp tín dụng Khách hàng cá nhân", "PLNH": "Pháp luật chuyên sâu trong hoạt động ngân hàng", "IFRS": "Tổ chức hướng dẫn về điền biểu mẫu triển khai IFRS 16 năm 2025", "QCQĐ": "Các quy chế quy định trong hoạt động tín dụng", "QLNS": "Chương trình đào tạo Ứng dụng AI và Automation trong quản lý nhân sự", "KNSP": "Kỹ năng sư phạm", "KHCP": "Lập và triển khai kế hoạch, ứng dụng tư duy linh hoạt (Agile) dành cho quản lý cấp phòng", "PPTCN": "Phân tích tài chính chuyên sâu ngành", "TTTM": "NGHIỆP VỤ THANH TOÁN QUÓC TÉ VÀ TÀI TRỢ THƯƠNG MẠI CHUYÊN SÂU; CƠ CHÉ CÁP VÀ THẢM ĐỊNH KHOẢN CÁP TÍN DỤNG TÀI TRỢ THƯƠNG MẠI", "QLDA": "Quản lý dự án đầu tư xây dựng công trình"}, "programPlan": {"AICNII": {"hinhThuc": "Trực tiếp", "soLopKeHoach": 3.0, "soHVKeHoach": 300.0}, "KNBH": {"hinhThuc": "Trực tiếp", "soLopKeHoach": 10.0, "soHVKeHoach": 1000.0}, "AILĐ": {"hinhThuc": "Trực tiếp", "soLopKeHoach": 3.0, "soHVKeHoach": 300.0}, "LĐ3C": {"hinhThuc": "Trực tiếp", "soLopKeHoach": 3.0, "soHVKeHoach": 300.0}, "KHTC": {"hinhThuc": "Trực tiếp", "soLopKeHoach": 3.0, "soHVKeHoach": 300.0}, "DBKT": {"hinhThuc": "Trực tiếp", "soLopKeHoach": 4.0, "soHVKeHoach": null}, "PTDL": {"hinhThuc": null, "soLopKeHoach": null, "soHVKeHoach": null}, "PCRT": {"hinhThuc": "Trực tiếp + Trực tuyến", "soLopKeHoach": null, "soHVKeHoach": null}, "CST": {"hinhThuc": "Trực tiếp + Trực tuyến", "soLopKeHoach": 1.0, "soHVKeHoach": null}, "KHCN": {"hinhThuc": "Trực tiếp + Trực tuyến", "soLopKeHoach": 2.0, "soHVKeHoach": null}, "PLNH": {"hinhThuc": "Trực tiếp + Trực tuyến", "soLopKeHoach": 1.0, "soHVKeHoach": null}, "IFRS": {"hinhThuc": "Trực tuyến", "soLopKeHoach": 1.0, "soHVKeHoach": null}, "QCQĐ": {"hinhThuc": "Trực tiếp + Trực tuyến", "soLopKeHoach": 2.0, "soHVKeHoach": 1000.0}, "QLNS": {"hinhThuc": "Trực tiếp", "soLopKeHoach": 3.0, "soHVKeHoach": 180.0}, "KNSP": {"hinhThuc": "Trực tiếp", "soLopKeHoach": null, "soHVKeHoach": null}, "KHCP": {"hinhThuc": "Trực tiếp", "soLopKeHoach": null, "soHVKeHoach": null}, "PPTCN": {"hinhThuc": null, "soLopKeHoach": null, "soHVKeHoach": null}, "TTTM": {"hinhThuc": null, "soLopKeHoach": null, "soHVKeHoach": null}, "QLDA": {"hinhThuc": "Trực tiếp", "soLopKeHoach": 2.0, "soHVKeHoach": 120.0}}, "programSummary": [{"chuongTrinh": "AIGS", "tenChuongTrinh": "AIGS", "soLop": 1, "soHocVien": 50, "csvcAvg": 3.97, "ndtAvg": 3.95, "ppAvg": 3.92, "gvAvg": 4.83, "dgcAvg": 4.48, "diemTongHop": 3.86, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "QHPĐV", "tenChuongTrinh": "QHPĐV", "soLop": 9, "soHocVien": 322, "csvcAvg": 3.91, "ndtAvg": 3.87, "ppAvg": 3.87, "gvAvg": 4.71, "dgcAvg": 4.49, "diemTongHop": 3.82, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "TĐTD", "tenChuongTrinh": "TĐTD", "soLop": 2, "soHocVien": 91, "csvcAvg": 3.88, "ndtAvg": 3.89, "ppAvg": 3.88, "gvAvg": 4.75, "dgcAvg": null, "diemTongHop": 3.82, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "QHTĐV", "tenChuongTrinh": "QHTĐV", "soLop": 6, "soHocVien": 254, "csvcAvg": 3.88, "ndtAvg": 3.88, "ppAvg": 3.91, "gvAvg": 4.75, "dgcAvg": 4.41, "diemTongHop": 3.8, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "RRPTD", "tenChuongTrinh": "RRPTD", "soLop": 1, "soHocVien": 43, "csvcAvg": 3.72, "ndtAvg": 3.85, "ppAvg": 3.86, "gvAvg": 4.91, "dgcAvg": 4.54, "diemTongHop": 3.8, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "PTTCN", "tenChuongTrinh": "PTTCN", "soLop": 3, "soHocVien": 225, "csvcAvg": 3.86, "ndtAvg": 3.85, "ppAvg": 3.91, "gvAvg": 4.73, "dgcAvg": 4.45, "diemTongHop": 3.79, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "QLDA", "tenChuongTrinh": "Quản lý dự án đầu tư xây dựng công trình", "soLop": 1, "soHocVien": 41, "csvcAvg": 3.93, "ndtAvg": 3.76, "ppAvg": 3.76, "gvAvg": 4.71, "dgcAvg": 4.23, "diemTongHop": 3.72, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "Hội nghị PC", "tenChuongTrinh": "Hội nghị PC", "soLop": 2, "soHocVien": 0, "csvcAvg": 3.85, "ndtAvg": 3.51, "ppAvg": 3.77, "gvAvg": 4.55, "dgcAvg": 4.16, "diemTongHop": 3.62, "hinhThucList": ["Trực tiếp", "Trực tuyến"]}, {"chuongTrinh": "KNGS", "tenChuongTrinh": "KNGS", "soLop": 3, "soHocVien": 178, "csvcAvg": 3.74, "ndtAvg": 3.64, "ppAvg": 3.72, "gvAvg": 4.5, "dgcAvg": 4.22, "diemTongHop": 3.61, "hinhThucList": ["Trực tiếp", "Trực tuyến"]}, {"chuongTrinh": "RRCV", "tenChuongTrinh": "RRCV", "soLop": 1, "soHocVien": 88, "csvcAvg": 3.72, "ndtAvg": 3.72, "ppAvg": 3.74, "gvAvg": 4.5, "dgcAvg": 4.09, "diemTongHop": 3.61, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "RRQL", "tenChuongTrinh": "RRQL", "soLop": 1, "soHocVien": 74, "csvcAvg": 3.83, "ndtAvg": 3.61, "ppAvg": 3.63, "gvAvg": 4.43, "dgcAvg": 3.97, "diemTongHop": 3.56, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "ANPT", "tenChuongTrinh": "ANPT", "soLop": 1, "soHocVien": 60, "csvcAvg": 3.9, "ndtAvg": 3.5, "ppAvg": 3.61, "gvAvg": 4.44, "dgcAvg": 3.99, "diemTongHop": 3.55, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "TTTM", "tenChuongTrinh": "NGHIỆP VỤ THANH TOÁN QUÓC TÉ VÀ TÀI TRỢ THƯƠNG MẠI CHUYÊN SÂU; CƠ CHÉ CÁP VÀ THẢM ĐỊNH KHOẢN CÁP TÍN DỤNG TÀI TRỢ THƯƠNG MẠI", "soLop": 3, "soHocVien": 140, "csvcAvg": 3.74, "ndtAvg": 3.36, "ppAvg": 3.66, "gvAvg": 4.51, "dgcAvg": 3.94, "diemTongHop": 3.5, "hinhThucList": ["Trực tiếp", "Trực tuyến"]}, {"chuongTrinh": "RRKT", "tenChuongTrinh": "RRKT", "soLop": 3, "soHocVien": 251, "csvcAvg": 3.68, "ndtAvg": 3.51, "ppAvg": 3.63, "gvAvg": 4.15, "dgcAvg": 4.05, "diemTongHop": 3.47, "hinhThucList": ["Trực tiếp"]}, {"chuongTrinh": "TTQT/26", "tenChuongTrinh": "TTQT/26", "soLop": 2, "soHocVien": 68, "csvcAvg": 3.25, "ndtAvg": 3.27, "ppAvg": 3.23, "gvAvg": 4.38, "dgcAvg": 4.0, "diemTongHop": 3.29, "hinhThucList": ["Trực tiếp", "Trực tuyến"]}]}
+
+</script>
+<script>
+const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+const { classes, programSummary } = DATA;
+
+// ---------- Palette for class series (max ~6 distinct classes per program observed) ----------
+const SERIES_COLORS = ['#12233F', '#C99A3E', '#1E8A7A', '#C0533B', '#5B6B82', '#8E5FB0', '#2E5286', '#B08B2E'];
+
+function fmt(n, digits = 2) {
+  if (n === null || n === undefined || Number.isNaN(n)) return '—';
+  return n.toFixed(digits);
+}
+
+function scoreColor(v, scale = 4) {
+  if (v === null || v === undefined) return '#5B6B82';
+  const ratio = v / scale;
+  if (ratio >= 0.92) return '#1E8A7A';
+  if (ratio >= 0.8) return '#3F8F5C';
+  if (ratio >= 0.65) return '#C99A3E';
+  return '#C0533B';
+}
+
+// =========================================================
+// KPI ROW
+// =========================================================
+function renderKPIs() {
+  const totalPrograms = programSummary.length;
+  const totalClasses = classes.length;
+  const totalHV = classes.reduce((s, c) => s + (c.soHocVien || 0), 0);
+  const avgScore = (
+    classes.reduce((s, c) => s + (c.diemTongHop || 0), 0) /
+    classes.filter(c => c.diemTongHop !== null).length
+  );
+  const avgGV = (
+    classes.reduce((s, c) => s + (c.gvAvg || 0), 0) /
+    classes.filter(c => c.gvAvg !== null).length
+  );
+
+  const kpis = [
+    { num: totalPrograms, lbl: 'Chương trình đào tạo' },
+    { num: totalClasses, lbl: 'Lớp đã khảo sát' },
+    { num: totalHV.toLocaleString('vi-VN'), lbl: 'Học viên tham gia' },
+    { num: fmt(avgScore), small: '/4.0', lbl: 'Điểm tổng hợp TB' },
+    { num: fmt(avgGV), small: '/5.0', lbl: 'Điểm giảng viên TB' },
+  ];
+
+  document.getElementById('kpiRow').innerHTML = kpis.map(k => `
+    <div class="kpi">
+      <div class="num">${k.num}${k.small ? `<small>${k.small}</small>` : ''}</div>
+      <div class="lbl">${k.lbl}</div>
+    </div>
+  `).join('');
+}
+
+// =========================================================
+// PROGRAM RAIL
+// =========================================================
+let activeProgram = null;
+let radarChartInst = null;
+let barChartInst = null;
+let rankingChartInst = null;
+
+function renderRail() {
+  const rail = document.getElementById('progRail');
+  document.getElementById('progCount').textContent = `${programSummary.length} chương trình`;
+
+  rail.innerHTML = programSummary.map((p, i) => `
+    <button class="prog-tab" data-code="${p.chuongTrinh}" id="tab-${cssSafe(p.chuongTrinh)}">
+      <div class="rank">#${String(i + 1).padStart(2, '0')}</div>
+      <div class="code">${escapeHtml(p.chuongTrinh)}</div>
+      <div class="meta">${p.soLop} lớp · ${p.soHocVien.toLocaleString('vi-VN')} HV</div>
+      <div class="score">${fmt(p.diemTongHop)} / 4.0</div>
+    </button>
+  `).join('');
+
+  rail.querySelectorAll('.prog-tab').forEach(btn => {
+    btn.addEventListener('click', () => selectProgram(btn.dataset.code));
+  });
+}
+
+function cssSafe(s) {
+  return s.replace(/[^a-zA-Z0-9]/g, '_');
+}
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function selectProgram(code) {
+  activeProgram = code;
+  document.querySelectorAll('.prog-tab').forEach(b => b.classList.toggle('active', b.dataset.code === code));
+  renderPanel(code);
+  document.getElementById('panel-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// =========================================================
+// PROGRAM PANEL
+// =========================================================
+function renderPanel(code) {
+  const summary = programSummary.find(p => p.chuongTrinh === code);
+  const progClasses = classes.filter(c => c.chuongTrinh === code);
+  const panel = document.getElementById('programPanel');
+
+  const fullName = progClasses[0]?.tenChuongTrinh || code;
+  const showFullName = fullName && fullName !== code;
+
+  panel.innerHTML = `
+    <div class="panel-top">
+      <div>
+        <h3><span class="code-badge">${escapeHtml(code)}</span>${showFullName ? escapeHtml(fullName) : 'Chương trình đào tạo'}</h3>
+        ${showFullName ? '' : '<div class="name">Chưa có tên đầy đủ chương trình trong dữ liệu kế hoạch.</div>'}
+      </div>
+      <div class="panel-stats">
+        <div class="stat"><div class="v">${summary.soLop}</div><div class="l">Lớp</div></div>
+        <div class="stat"><div class="v">${summary.soHocVien.toLocaleString('vi-VN')}</div><div class="l">Học viên</div></div>
+        <div class="stat"><div class="v" style="color:${scoreColor(summary.diemTongHop)}">${fmt(summary.diemTongHop)}</div><div class="l">Điểm tổng hợp /4.0</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-box">
+        <h4>Đối sánh 5 tiêu chí giữa các lớp</h4>
+        <p class="hint">Mỗi đường là một lớp — hình dạng càng "đầy" thể hiện chất lượng càng đồng đều trên mọi tiêu chí.</p>
+        <div class="canvas-wrap tall"><canvas id="radarChart"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <h4>Điểm tổng hợp theo lớp</h4>
+        <p class="hint">Danh sách lớp trong chương trình, sắp theo điểm tổng hợp.</p>
+        <div id="legendList" class="legend-list"></div>
+      </div>
+    </div>
+
+    <div class="chart-box" style="margin-bottom:24px;">
+      <h4>So sánh chi tiết theo từng tiêu chí</h4>
+      <p class="hint">Cơ sở vật chất, Nội dung ĐT, Phương pháp &amp; hình thức trên thang 4 · Giảng viên, Đánh giá chung trên thang 5.</p>
+      <div class="canvas-wrap"><canvas id="barChart"></canvas></div>
+    </div>
+
+    <h4 style="margin:0 0 10px; font-size:13px;">Bảng chi tiết từng lớp</h4>
+    <div style="overflow-x:auto;">
+      <table class="detail">
+        <thead>
+          <tr>
+            <th>Mã lớp</th>
+            <th>Hình thức</th>
+            <th>Thời gian</th>
+            <th class="num">CSVC</th>
+            <th class="num">Nội dung ĐT</th>
+            <th class="num">PP &amp; HT</th>
+            <th class="num">Giảng viên</th>
+            <th class="num">Đánh giá chung</th>
+            <th class="num">Tổng hợp</th>
+            <th>Giảng viên</th>
+          </tr>
+        </thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+    </div>
+  `;
+
+  renderLegend(progClasses);
+  renderRadar(progClasses);
+  renderBar(progClasses);
+  renderTable(progClasses);
+}
+
+function classLabel(c) {
+  return c.maLop + (c.hinhThuc ? ` (${c.hinhThuc === 'Trực tuyến' ? 'TT.tuyến' : 'TT.tiếp'})` : '');
+}
+
+function renderLegend(progClasses) {
+  const sorted = [...progClasses].sort((a, b) => (b.diemTongHop || 0) - (a.diemTongHop || 0));
+  document.getElementById('legendList').innerHTML = sorted.map((c, i) => `
+    <div class="legend-item">
+      <span class="legend-swatch" style="background:${SERIES_COLORS[progClasses.indexOf(c) % SERIES_COLORS.length]}"></span>
+      <span class="lname">${escapeHtml(c.maLop)}</span>
+      <span class="lbadge ${c.hinhThuc === 'Trực tuyến' ? '' : ''}">${c.hinhThuc === 'Trực tuyến' ? 'Trực tuyến' : 'Trực tiếp'}</span>
+      <span class="lscore" style="color:${scoreColor(c.diemTongHop)}">${fmt(c.diemTongHop)}</span>
+    </div>
+  `).join('');
+}
+
+function renderRadar(progClasses) {
+  const ctx = document.getElementById('radarChart');
+  if (radarChartInst) radarChartInst.destroy();
+
+  const labels = ['Cơ sở vật chất', 'Nội dung ĐT', 'PP & Hình thức', 'Giảng viên (x0.8)', 'Đánh giá chung (x0.8)'];
+  const datasets = progClasses.map((c, i) => {
+    const color = SERIES_COLORS[i % SERIES_COLORS.length];
+    return {
+      label: classLabel(c),
+      data: [
+        c.csvcAvg, c.ndtAvg, c.ppAvg,
+        c.gvAvg !== null ? +(c.gvAvg * 0.8).toFixed(2) : null,
+        c.dgcAvg !== null ? +(c.dgcAvg * 0.8).toFixed(2) : null,
+      ],
+      borderColor: color,
+      backgroundColor: color + '22',
+      pointBackgroundColor: color,
+      borderWidth: 2,
+      pointRadius: 3,
+    };
+  });
+
+  radarChartInst = new Chart(ctx, {
+    type: 'radar',
+    data: { labels, datasets },
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0, max: 4,
+          ticks: { stepSize: 1, backdropColor: 'transparent', color: '#8B96A8', font: { size: 10 } },
+          grid: { color: '#DCE2EC' },
+          angleLines: { color: '#DCE2EC' },
+          pointLabels: { font: { size: 11, family: 'Inter' }, color: '#101B2D' },
+        },
+      },
+      plugins: {
+        legend: { display: progClasses.length <= 8, position: 'bottom', labels: { boxWidth: 10, font: { size: 10.5 } } },
+        tooltip: {
+          callbacks: {
+            label: (item) => {
+              const raw = item.raw;
+              return `${item.dataset.label}: ${raw !== null ? raw.toFixed(2) : '—'}`;
+            }
+          }
+        }
+      },
+    },
+  });
+}
+
+function renderBar(progClasses) {
+  const ctx = document.getElementById('barChart');
+  if (barChartInst) barChartInst.destroy();
+
+  const labels = progClasses.map(classLabel);
+  const metrics = [
+    { key: 'csvcAvg', label: 'Cơ sở vật chất', color: '#12233F' },
+    { key: 'ndtAvg', label: 'Nội dung ĐT', color: '#2E5286' },
+    { key: 'ppAvg', label: 'PP & Hình thức', color: '#5B6B82' },
+    { key: 'gvAvg', label: 'Giảng viên (/5)', color: '#C99A3E' },
+    { key: 'dgcAvg', label: 'Đánh giá chung (/5)', color: '#1E8A7A' },
+  ];
+
+  const datasets = metrics.map(m => ({
+    label: m.label,
+    data: progClasses.map(c => c[m.key]),
+    backgroundColor: m.color,
+    borderRadius: 4,
+    maxBarThickness: 26,
+  }));
+
+  barChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets },
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, max: 5, grid: { color: '#EDF0F5' }, ticks: { font: { size: 10.5 } } },
+        x: { grid: { display: false }, ticks: { font: { size: 10.5 } } },
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10.5 } } },
+      },
+    },
+  });
+}
+
+function renderTable(progClasses) {
+  const sorted = [...progClasses].sort((a, b) => (b.diemTongHop || 0) - (a.diemTongHop || 0));
+  document.getElementById('detailBody').innerHTML = sorted.map((c, idx) => {
+    const gvId = `gv-${cssSafe(c.chuongTrinh)}-${idx}`;
+    const gvRows = (c.gvList || []).map(g => `
+      <div class="row"><b>${escapeHtml(g.tenGV || '—')}</b> — ${escapeHtml(g.hocHam || '')} ${g.hocHam ? '·' : ''} ${escapeHtml(g.donVi || '')}${g.soTiet ? ` · ${g.soTiet} tiết` : ''}${g.ktcm !== null && g.ktcm !== undefined ? ` · KTCM ${fmt(g.ktcm)}/5` : ''}</div>
+    `).join('');
+
+    return `
+      <tr>
+        <td><b>${escapeHtml(c.maLop)}</b></td>
+        <td><span class="pill ${c.hinhThuc === 'Trực tuyến' ? 'tr' : 'tt'}">${escapeHtml(c.hinhThuc || '—')}</span></td>
+        <td>${escapeHtml(c.ngayBD || '—')}${c.ngayKT ? ' → ' + escapeHtml(c.ngayKT) : ''}</td>
+        <td class="num">${fmt(c.csvcAvg)}</td>
+        <td class="num">${fmt(c.ndtAvg)}</td>
+        <td class="num">${fmt(c.ppAvg)}</td>
+        <td class="num">${fmt(c.gvAvg)}</td>
+        <td class="num">${fmt(c.dgcAvg)}</td>
+        <td class="num"><span class="score-chip" style="background:${scoreColor(c.diemTongHop)}22; color:${scoreColor(c.diemTongHop)}">${fmt(c.diemTongHop)}</span></td>
+        <td style="min-width:200px;">
+          <button class="gv-toggle" data-target="${gvId}">${(c.gvList || []).length} GV — xem chi tiết</button>
+          <div class="gv-detail" id="${gvId}">${gvRows || '<div class="row">Không có dữ liệu</div>'}</div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.gv-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const el = document.getElementById(btn.dataset.target);
+      el.classList.toggle('open');
+      btn.textContent = btn.textContent.replace(el.classList.contains('open') ? 'xem chi tiết' : 'ẩn bớt', el.classList.contains('open') ? 'ẩn bớt' : 'xem chi tiết');
+    });
+  });
+}
+
+// =========================================================
+// RANKING CHART (all programs)
+// =========================================================
+function renderRanking() {
+  const ctx = document.getElementById('rankingChart');
+  const sorted = [...programSummary].sort((a, b) => (b.diemTongHop || 0) - (a.diemTongHop || 0));
+
+  rankingChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(p => p.chuongTrinh),
+      datasets: [{
+        label: 'Điểm tổng hợp',
+        data: sorted.map(p => p.diemTongHop),
+        backgroundColor: sorted.map(p => scoreColor(p.diemTongHop)),
+        borderRadius: 5,
+        maxBarThickness: 34,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      maintainAspectRatio: false,
+      scales: {
+        x: { min: 0, max: 4, grid: { color: '#EDF0F5' } },
+        y: { grid: { display: false }, ticks: { font: { size: 11.5, weight: '600' } } },
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (item) => {
+              const p = sorted[item.dataIndex];
+              return [`Điểm tổng hợp: ${fmt(p.diemTongHop)}/4.0`, `${p.soLop} lớp · ${p.soHocVien.toLocaleString('vi-VN')} học viên`];
+            }
+          }
+        }
+      },
+      onClick: (evt, elements) => {
+        if (elements.length) {
+          const p = sorted[elements[0].index];
+          selectProgram(p.chuongTrinh);
+        }
+      },
+      onHover: (evt, elements) => {
+        evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+      },
+    },
+  });
+}
+
+// =========================================================
+// INIT
+// =========================================================
+renderKPIs();
+renderRail();
+renderRanking();
+selectProgram(programSummary[0].chuongTrinh);
+
+</script>
+</body>
+</html>
